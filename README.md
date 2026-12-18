@@ -1,68 +1,159 @@
 # Tablet Display
 
-Uses an Android tablet as an extended second display for a Mac, over a USB-C cable.
-The picture goes Mac → tablet and touches on the tablet act as the mouse. There is no audio and no
-wireless mode.
+Turn an Android tablet into a second screen for your Mac, over a USB-C cable.
 
+![A Mac and an Android tablet joined by a USB-C cable. The picture and the cursor go to the tablet, and touches come back to the Mac.](docs/overview.svg)
+
+- The tablet becomes a real extra display: drag windows onto it like onto any monitor.
+- Touching the tablet works as a mouse: tap to click, drag with one finger, scroll with two.
+- It works over the cable only. There is no wireless mode and no audio.
+
+## Contents
+
+- [What you need](#what-you-need)
+- [Set up (once)](#set-up-once)
+- [Start it](#start-it)
+- [Use it](#use-it)
+- [Stop it](#stop-it)
+- [Something is wrong](#something-is-wrong)
+- [Options](#options)
+- [How it works](#how-it-works)
+- [Known limitations](#known-limitations)
+
+## What you need
+
+| | |
+|---|---|
+| **Mac** | Apple Silicon, macOS 13 or later |
+| **Tablet** | Android 8.0 or later |
+| **Cable** | USB-C, one that carries data |
+
+## Set up (once)
+
+```mermaid
+flowchart LR
+    A["1. Install the tools"] --> B["2. Prepare the tablet"] --> C["3. Give two permissions"] --> D["Run ./run.sh"]
 ```
-Mac: CGVirtualDisplay → ScreenCaptureKit → VideoToolbox H.264 ─┬→ TCP 127.0.0.1:27183
-     mouse position and cursor image ─────────────────────────┘      │ adb reverse (USB)
-Tablet: TCP 127.0.0.1:27183 → MediaCodec (video/avc) → SurfaceView, cursor drawn on top
-        touches → same connection → Mac posts mouse and scroll events
+
+### 1. Install the tools on the Mac
+
+You need [Homebrew](https://brew.sh) and Xcode or its Command Line Tools (`xcode-select --install`).
+Then run these in Terminal:
+
+```bash
+brew install openjdk@17 android-platform-tools
 ```
 
-## Requirements
-
-- An Apple Silicon Mac with macOS 13 or later, and Xcode or the Command Line Tools (`swiftc`).
-- JDK 17: `brew install openjdk@17`. It is keg-only, so it does not replace another Java.
-- The Android SDK with platform 34 and build-tools 34:
-  ```
-  brew install --cask android-commandlinetools
-  JAVA_HOME=$(/usr/libexec/java_home -v 17) sdkmanager --sdk_root=$HOME/Library/Android/sdk "platforms;android-34" "build-tools;34.0.0"
-  ```
-  `run.sh` expects the SDK in `~/Library/Android/sdk`. Set `ANDROID_HOME` to use another location.
-- adb (`brew install android-platform-tools`).
-- An Android 8.0+ tablet with USB debugging on and this Mac authorized. Check with `adb devices`.
-
-## One-time setup
-
-1. **Screen Recording permission.** Open System Settings → Privacy & Security → Screen & System Audio
-   Recording and turn on the app you run `run.sh` from (Terminal, iTerm, …). Quit and reopen that app.
-   Without this permission the Mac tool stops at once and says what is missing.
-2. **Accessibility permission** (for touch). In System Settings → Privacy & Security → Accessibility,
-   turn on the same app, then quit and reopen it. Without this permission the picture still works, but
-   touches on the tablet do nothing, and the Mac tool says so when it starts.
-3. **Tablet.** Connect it with the USB-C cable, unlock it, and accept the "Allow USB debugging" prompt.
-4. **Arrange displays** (optional). Once the tool is running, a display named "Tablet" appears in
-   System Settings → Displays. Drag it to the side of the Mac screen where the tablet sits.
-5. **Text size** (optional). In the same place, select "Tablet" and pick a size. The display is HiDPI,
-   so every size is drawn at double resolution. 1752×1095 is pixel-exact and the sharpest. Smaller sizes
-   such as 1512×946 make everything bigger. They have fewer pixels than the tablet, so the tablet
-   enlarges them with a bicubic filter: sharper than plain stretching, but never as crisp as 1752×1095.
-   They are also faster, because there is less to encode. macOS remembers the choice.
-
-## Run
-
+```bash
+brew install --cask android-commandlinetools
 ```
+
+```bash
+JAVA_HOME=$(/usr/libexec/java_home -v 17) sdkmanager --sdk_root=$HOME/Library/Android/sdk "platforms;android-34" "build-tools;34.0.0"
+```
+
+`openjdk@17` is keg-only, so it does not replace another Java you already have. `run.sh` expects the
+Android SDK in `~/Library/Android/sdk`. Set `ANDROID_HOME` to use another location.
+
+### 2. Prepare the tablet
+
+1. Turn on **USB debugging** in the tablet's developer options.
+2. Connect the tablet to the Mac with the cable and unlock it.
+3. Accept the **Allow USB debugging** prompt on the tablet.
+
+To check, run `adb devices`. The tablet must be in the list with the word `device` next to it.
+
+### 3. Give two permissions on the Mac
+
+Both are in **System Settings → Privacy & Security**. Turn them on for the app you run `run.sh` from
+(Terminal, iTerm, …), then quit and reopen that app.
+
+| Permission | What it is for | Without it |
+|---|---|---|
+| **Screen & System Audio Recording** | sending the picture to the tablet | the Mac tool stops at once and says what is missing |
+| **Accessibility** | touch on the tablet | the picture works, but touches do nothing; the Mac tool says so when it starts |
+
+## Start it
+
+```bash
 ./run.sh
 ```
 
-The script builds whatever changed, installs the app, sets up `adb reverse`, starts the Mac tool and
-opens the app on the tablet. Every 5 seconds it prints one stats line from each side: lines that start
-with `[HH:MM:SS]` come from the Mac, and lines with `TabletDisplay` come from the tablet.
+The script builds whatever changed, installs the app on the tablet, starts the Mac side and opens the
+app on the tablet. The first run takes longer, because it builds both sides. After a few seconds the
+tablet shows an empty Mac desktop.
 
-To start it with a click instead, create a launcher app once:
+### Start it with a click
 
-```
+To skip the terminal command, create a launcher app once:
+
+```bash
 mac/make-launcher.sh
 ```
 
-It creates `~/Applications/Tablet Display.app`, which Spotlight and Launchpad find and which can be kept
-in the Dock. Opening it runs `run.sh` in a Terminal window, so Terminal needs the Screen Recording
-permission. If the tool is already running, it only brings Terminal forward. Closing the window stops it.
-Run `mac/make-launcher.sh` again if the project folder moves.
+It creates `~/Applications/Tablet Display.app`. Spotlight and Launchpad find it, and it can be kept in
+the Dock.
 
-Options go to the Mac tool:
+- Opening it runs `run.sh` in a Terminal window, so Terminal needs the two permissions above.
+- If the tool is already running, it only brings Terminal forward.
+- Closing the Terminal window stops the tool.
+- Run `mac/make-launcher.sh` again if the project folder moves.
+
+## Use it
+
+### Put the tablet in the right place
+
+While the tool runs, a display named **Tablet** is in **System Settings → Displays**. Drag it to the
+side of the Mac screen where the tablet really sits, so the mouse crosses over at the right edge.
+
+### Choose the text size
+
+In the same place, select **Tablet** and pick a size. macOS remembers the choice.
+
+| Size | Result |
+|---|---|
+| 1752×1095 | sharpest: each pixel of the picture is one pixel of the tablet |
+| smaller, such as 1512×946 | everything is bigger and the picture is faster, but a little softer |
+
+These numbers are for a 3504×2190 tablet. The sharpest size is always half of the tablet's resolution.
+
+### Touch
+
+| On the tablet | On the Mac |
+|---|---|
+| Tap with one finger | click |
+| Two quick taps | double click |
+| Move one finger | drag |
+| Move two fingers | scroll |
+
+There is no right click and no pinch.
+
+## Stop it
+
+Press **Ctrl+C** in the terminal. The Tablet display goes away and the windows on it move back to the
+Mac screen. The app on the tablet goes back to "Waiting for Mac…". Close it like any other app.
+
+Unplugging the cable is safe. The Mac tool keeps running, and the picture comes back within a few
+seconds after you plug the tablet in again.
+
+## Something is wrong
+
+| What you see | What to do |
+|---|---|
+| The script stays at `waiting for the tablet on adb...` | The Mac does not see the tablet. Unlock it, accept the **Allow USB debugging** prompt and check `adb devices`. Try another cable: some only charge. |
+| The Mac tool stops at once | Screen Recording permission is missing. Turn it on, then quit and reopen the terminal app. |
+| The picture works, but touches do nothing | Accessibility permission is missing. Turn it on, then quit and reopen the terminal app. |
+| The tablet stays at "Waiting for Mac…" | The Mac tool is not running. Start `./run.sh` again. |
+| The picture froze although the cable is fine | Wait a few seconds. The Mac tool notices that adb lost the tablet, restarts adb, and the picture comes back by itself. |
+| Text is tiny | Pick a smaller size for **Tablet** in System Settings → Displays. |
+| Text is soft | Pick the sharpest size (half of the tablet's resolution). |
+| Smooth gradients show bands | Raise the bitrate: `./run.sh --bitrate 30`. |
+| The fps reading is 0 | Nothing on the screen is changing. This is expected. |
+| More than one Android device is connected | Set `ANDROID_SERIAL` to the tablet's serial from `adb devices`. |
+
+## Options
+
+Options after `./run.sh` go to the Mac tool, for example `./run.sh --bitrate 30 --fps 120`.
 
 | Option | Default | |
 |---|---|---|
@@ -74,17 +165,40 @@ Options go to the Mac tool:
 | `--port N` | 27183 | TCP port. The app always uses 27183. |
 | `--dump FILE --seconds N` | | writes N seconds of the stream to a `.h264` file instead of serving it |
 
-Stop it with **Ctrl+C**. The virtual display goes away and windows on it move back to the Mac screen.
-The app on the tablet goes back to "Waiting for Mac…". Close it like any other app.
-
-Unplugging the cable is safe. The Mac tool keeps running and sets `adb reverse` up again when the
-tablet returns. The app retries four times a second and the picture comes back within a few seconds.
-
-Sometimes adb on the Mac loses the tablet although the cable is fine and the tablet is still on USB.
-The Mac tool notices this within a couple of seconds, restarts the adb server and the picture comes
-back by itself.
-
 ## How it works
+
+```mermaid
+flowchart LR
+    subgraph Mac
+        direction TB
+        VD["Virtual display<br/>(CGVirtualDisplay)"] --> CAP["Screen capture<br/>(ScreenCaptureKit)"] --> ENC["H.264 encoder<br/>(VideoToolbox)"]
+        CUR["Mouse position<br/>and cursor image"]
+        EV["Mouse and scroll<br/>events"]
+    end
+    subgraph USB["USB-C cable"]
+        TCP["One TCP connection<br/>127.0.0.1:27183<br/>through adb reverse"]
+    end
+    subgraph Tablet
+        direction TB
+        DEC["H.264 decoder<br/>(MediaCodec)"] --> SCR["Screen, with the<br/>cursor drawn on top"]
+        TOUCH["Touches"]
+    end
+    ENC -- video --> TCP
+    CUR -- cursor --> TCP
+    TCP --> DEC
+    TOUCH -- touches --> TCP
+    TCP --> EV
+```
+
+The Mac creates a virtual display, captures it and sends it as H.264 video. The tablet decodes the
+video and shows it. The cursor travels separately from the video, so it stays fast. Touches travel
+back on the same connection and become ordinary mouse events on the Mac.
+
+Every 5 seconds `run.sh` prints one stats line from each side: lines that start with `[HH:MM:SS]` come
+from the Mac, and lines with `TabletDisplay` come from the tablet.
+
+<details>
+<summary><b>Technical details</b></summary>
 
 - **Mac** (`mac/Sources`, built by `mac/build.sh` with `swiftc`): creates a HiDPI virtual display with
   several sizes and captures only that display, without the cursor. The stream has the size the display
@@ -103,11 +217,10 @@ back by itself.
   3 cursor image, 4 stream size. The tablet sends one byte back per video frame (`0x01`, ack) and `0x02`
   to ask for a keyframe. It also sends `0x03` touch (`[u8 phase][u16 x][u16 y]`) and `0x04` scroll
   (`[i16 dx][i16 dy]`), with positions in 1/65535 of the screen.
-- **Touch**: one finger is the left mouse button: a tap is a click, two quick taps a double click, and
-  a moving finger a drag. Two fingers scroll. The tablet holds a press back until the finger moves,
-  lifts or 80 ms pass, so that two fingers landing one after the other scroll without clicking first.
-  The Mac posts ordinary mouse and scroll events, so the cursor follows the finger through the normal
-  cursor path. If the tablet disconnects with a finger down, the Mac releases the button.
+- **Touch**: the tablet holds a press back until the finger moves, lifts or 80 ms pass, so that two
+  fingers landing one after the other scroll without clicking first. The Mac posts ordinary mouse and
+  scroll events, so the cursor follows the finger through the normal cursor path. If the tablet
+  disconnects with a finger down, the Mac releases the button.
 - **Backpressure**: the Mac counts frames sent but not yet acked by the tablet. When 3 or more are
   outstanding it drops frames instead of queueing them, then resumes with a keyframe once the tablet
   catches up. So latency cannot pile up in the adb/USB pipe. This uses acks from the tablet rather than
@@ -116,12 +229,19 @@ back by itself.
   realtime priority, the maximum operating rate (so the decoder runs at full clock) and the Qualcomm
   low-latency vendor keys, which other decoders ignore. Each decoded frame is rendered at once, without
   waiting for timestamps. A stream with the screen's own size goes straight from the decoder to the
-  screen. A smaller stream is enlarged by an OpenGL ES shader (`GlScaler.kt`). The decoder is told the
+  screen. A smaller stream is enlarged by an OpenGL ES shader (`GlScaler.kt`) with a bicubic filter:
+  sharper than plain stretching, but never as crisp as the pixel-exact size. The decoder is told the
   stream is BT.709, because without that Android guesses BT.2020 for pictures this large and shows
   oversaturated colours. The app asks for the fastest refresh rate that the tablet's own display
   setting allows. If the decoder fails or stalls for 1 s, the app recreates it and asks for a keyframe.
+- **Reconnecting**: after the cable is unplugged, the Mac tool sets `adb reverse` up again when the
+  tablet returns, and the app retries four times a second. If adb on the Mac loses the tablet while it
+  is still on USB, the Mac tool notices within a couple of seconds and restarts the adb server.
 
-## Reading the stats
+</details>
+
+<details>
+<summary><b>Reading the stats</b></summary>
 
 The Mac line ends with `ms: capture … encode … to-tablet …`, the average time a frame spends waiting
 for capture, in the encoder, and between leaving the Mac and the tablet accepting it into the decoder.
@@ -129,6 +249,8 @@ The tablet line ends with `decode … ms`. On an M1 Max with a 3504×2190 tablet
 that is about 0 + 36 + 4 + 9 ms at about 54 fps at 1752×1095, and about 0 + 18 + 4 + 8 ms at about
 58 fps at 1512×946. Add one frame for capture timing and one refresh for display. The cursor skips all
 of this except the trip to the tablet and the display refresh.
+
+</details>
 
 ## Known limitations
 

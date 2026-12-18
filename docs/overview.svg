@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 320" width="880" height="320" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="A Mac and an Android tablet joined by a USB-C cable. The picture and the cursor go from the Mac to the tablet, and touches go from the tablet back to the Mac.">
+  <defs>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#0969da"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#1a7f37"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="878" height="318" rx="16" fill="#f6f8fa" stroke="#d0d7de" stroke-width="2"/>
+
+  <!-- Mac -->
+  <rect x="60" y="56" width="280" height="176" rx="10" fill="#24292f"/>
+  <rect x="70" y="66" width="260" height="156" rx="4" fill="#ffffff"/>
+  <rect x="84" y="82" width="150" height="96" rx="5" fill="#ddf4ff" stroke="#54aeff" stroke-width="1.5"/>
+  <rect x="84" y="82" width="150" height="14" rx="5" fill="#54aeff"/>
+  <rect x="96" y="108" width="100" height="6" rx="3" fill="#54aeff"/>
+  <rect x="96" y="122" width="120" height="6" rx="3" fill="#b6e3ff"/>
+  <rect x="96" y="136" width="80" height="6" rx="3" fill="#b6e3ff"/>
+  <rect x="84" y="196" width="232" height="14" rx="7" fill="#eaeef2"/>
+  <path d="M36 232 H364 L350 250 H50 Z" fill="#57606a"/>
+  <text x="200" y="284" text-anchor="middle" font-size="18" font-weight="600" fill="#24292f">Mac</text>
+  <text x="200" y="304" text-anchor="middle" font-size="13" fill="#57606a">main screen</text>
+
+  <!-- Tablet -->
+  <rect x="560" y="66" width="270" height="176" rx="14" fill="#24292f"/>
+  <rect x="572" y="78" width="246" height="152" rx="4" fill="#ffffff"/>
+  <rect x="592" y="94" width="160" height="104" rx="5" fill="#dafbe1" stroke="#4ac26b" stroke-width="1.5"/>
+  <rect x="592" y="94" width="160" height="14" rx="5" fill="#4ac26b"/>
+  <rect x="604" y="120" width="110" height="6" rx="3" fill="#4ac26b"/>
+  <rect x="604" y="134" width="130" height="6" rx="3" fill="#aceebb"/>
+  <rect x="604" y="148" width="90" height="6" rx="3" fill="#aceebb"/>
+  <path d="M770 170 L770 196 L777 190 L782 201 L786 199 L781 188 L790 188 Z" fill="#24292f" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="695" y="284" text-anchor="middle" font-size="18" font-weight="600" fill="#24292f">Android tablet</text>
+  <text x="695" y="304" text-anchor="middle" font-size="13" fill="#57606a">extra screen, touch works as a mouse</text>
+
+  <!-- Cable -->
+  <text x="460" y="96" text-anchor="middle" font-size="14" font-weight="600" fill="#0969da">picture + cursor</text>
+  <line x1="378" y1="112" x2="542" y2="112" stroke="#0969da" stroke-width="3" marker-end="url(#arrow-blue)"/>
+  <line x1="364" y1="150" x2="560" y2="150" stroke="#8c959f" stroke-width="6" stroke-linecap="round"/>
+  <rect x="412" y="137" width="96" height="26" rx="13" fill="#ffffff" stroke="#8c959f" stroke-width="1.5"/>
+  <text x="460" y="155" text-anchor="middle" font-size="13" font-weight="600" fill="#24292f">USB-C cable</text>
+  <line x1="542" y1="188" x2="378" y2="188" stroke="#1a7f37" stroke-width="3" marker-end="url(#arrow-green)"/>
+  <text x="460" y="212" text-anchor="middle" font-size="14" font-weight="600" fill="#1a7f37">touches</text>
+</svg>
