@@ -26,6 +26,16 @@ not supported.
 
 ## Step 2: Install the tools
 
+Ask the user which they want, and suggest the first:
+
+- **Ready build.** Only `brew` and `adb` from the table below are needed. Download and unpack it, then
+  do the remaining steps in the unpacked `tablet-display` folder:
+  ```bash
+  curl -L -o tablet-display.zip https://github.com/RostyslavKhrinovskyi/tablet-display/releases/latest/download/tablet-display.zip && unzip tablet-display.zip
+  ```
+- **Build from source.** Everything in the table below is needed. Use this when the user wants to
+  change the code.
+
 | Check | Passes when | If it fails |
 |---|---|---|
 | `xcrun -f swiftc` | prints a path | **USER** runs `xcode-select --install` and finishes the dialog |
@@ -94,7 +104,8 @@ From the project folder, in the background:
 ./run.sh
 ```
 
-The first run builds the Mac tool and the Android app, and can take a few minutes. Read the output:
+From source, the first run builds the Mac tool and the Android app, and can take a few minutes. The
+ready build starts at once. Read the output:
 
 | Output | Meaning |
 |---|---|
@@ -124,6 +135,8 @@ desktop.
 - Mac side: Swift in `mac/Sources`, built by `mac/build.sh` with `swiftc` into `mac/.build/tabletdisplay`.
 - Tablet side: Kotlin in `android/`, built with `./gradlew assembleDebug` and JDK 17.
 - `./run.sh` rebuilds whichever side has changed files, so run it again after an edit.
+- `./package.sh` builds both sides and writes `dist/tablet-display.zip`, the ready build that is
+  attached to a GitHub release. In that folder there are no sources, so `run.sh` builds nothing.
 - Arguments after `./run.sh` go to the Mac tool. The README lists them under "Options".
 - There are no automated tests. To check the Mac side without a tablet connection, write a few seconds
   of video to a file: `mac/.build/tabletdisplay --size 3504x2190 --dump out.h264 --seconds 3`.

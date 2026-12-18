@@ -32,13 +32,38 @@ Turn an Android tablet into a second screen for your Mac, over a USB-C cable.
 
 ```mermaid
 flowchart LR
-    A["1. Install the tools"] --> B["2. Prepare the tablet"] --> C["3. Give two permissions"] --> D["Run ./run.sh"]
+    A["1. Get Tablet Display"] --> B["2. Prepare the tablet"] --> C["3. Give two permissions"] --> D["Run ./run.sh"]
 ```
 
-### 1. Install the tools on the Mac
+### 1. Get Tablet Display
 
-You need [Homebrew](https://brew.sh) and Xcode or its Command Line Tools (`xcode-select --install`).
-Then run these in Terminal:
+There are two ways. The ready build is the easy one.
+
+#### Option A: download the ready build
+
+You need [Homebrew](https://brew.sh). Run these in Terminal:
+
+```bash
+brew install android-platform-tools
+```
+
+```bash
+curl -L -o tablet-display.zip https://github.com/RostyslavKhrinovskyi/tablet-display/releases/latest/download/tablet-display.zip
+```
+
+```bash
+unzip tablet-display.zip && cd tablet-display
+```
+
+The folder has the Mac tool, the Android app and `run.sh`. Nothing needs to be built.
+
+Download it with the `curl` command above, not in a browser. The build is not signed by Apple, so macOS
+blocks a copy that a browser downloaded.
+
+#### Option B: build it yourself
+
+Clone this repository. You need [Homebrew](https://brew.sh) and Xcode or its Command Line Tools
+(`xcode-select --install`). Then run these in Terminal:
 
 ```bash
 brew install openjdk@17 android-platform-tools
@@ -79,9 +104,10 @@ Both are in **System Settings → Privacy & Security**. Turn them on for the app
 ./run.sh
 ```
 
-The script builds whatever changed, installs the app on the tablet, starts the Mac side and opens the
-app on the tablet. The first run takes longer, because it builds both sides. After a few seconds the
-tablet shows an empty Mac desktop.
+The script installs the app on the tablet, starts the Mac side and opens the app on the tablet. After a
+few seconds the tablet shows an empty Mac desktop.
+
+If you build it yourself, the script first builds whatever changed, so the first run takes longer.
 
 ### Start it with a click
 

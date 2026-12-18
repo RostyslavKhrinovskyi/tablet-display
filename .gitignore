@@ -5,3 +5,4 @@ android/app/build/
 android/local.properties
 debug-logs/
 .DS_Store
+dist/
