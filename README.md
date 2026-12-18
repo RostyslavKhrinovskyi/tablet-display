@@ -148,11 +148,6 @@ of this except the trip to the tablet and the display refresh.
   the USB link allows it.
 - One tablet at a time. If several adb devices are connected, set `ANDROID_SERIAL`.
 
-## Related projects
-
-[Side Screen](https://github.com/tranvuongquocdat/SideScreen) does the same with a Mac app, Wi-Fi mode
-and H.265. This project is a smaller command-line tool that focuses on low latency over USB.
-
 ## License
 
 MIT, see [LICENSE](LICENSE).
